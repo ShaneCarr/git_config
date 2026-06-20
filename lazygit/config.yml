@@ -1,0 +1,16 @@
+gui:
+  sideBySideDiff: false
+  splitDiff: auto
+  diffContextSize: 3
+  wrapLinesInStagingView: false
+  nerdFontsVersion: "3"
+  showFileTree: true
+  showRandomTip: false
+  showCommandLog: false
+  theme:
+    syntaxHighlight: true
+
+git:
+  paging:
+    colorArg: always
+    pager: delta --paging=never --side-by-side --line-numbers --syntax-theme=OneHalfDark --width={{columnWidth}}

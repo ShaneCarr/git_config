@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-staged}"
+base="${2:-origin/master}"
+mb="$(git merge-base "$base" HEAD)"
+
+case "$mode" in
+  staged)
+    title="STAGED PR diff: merge-base($base, HEAD) -> index"
+    list_cmd=(git diff --staged --name-only "$mb" --)
+    ;;
+  working)
+    title="WORKING PR diff: merge-base($base, HEAD) -> working tree"
+    list_cmd=(git diff --name-only "$mb" --)
+    ;;
+  committed|head)
+    title="COMMITTED PR diff: merge-base($base, HEAD) -> HEAD"
+    list_cmd=(git diff --name-only "$mb" HEAD --)
+    ;;
+  drift)
+    title="DRIFT diff: merge-base($base, HEAD) -> $base"
+    list_cmd=(git diff --name-only "$mb" "$base" --)
+    ;;
+  *)
+    echo "Usage: git-pr-review [staged|working|committed|drift] [base-branch]"
+    exit 1
+    ;;
+esac
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+"${list_cmd[@]}" > "$tmp"
+
+if [[ ! -s "$tmp" ]]; then
+  echo "No files for: $title"
+  exit 0
+fi
+
+export mode base mb
+
+preview_cmd='
+case "$mode" in
+  staged) git diff --staged "$mb" -- "$1" ;;
+  working) git diff "$mb" -- "$1" ;;
+  committed|head) git diff "$mb" HEAD -- "$1" ;;
+  drift) git diff "$mb" "$base" -- "$1" ;;
+esac | delta --paging=never  --line-numbers --syntax-theme=OneHalfDark
+'
+
+full_cmd='
+case "$mode" in
+  staged) git diff --staged "$mb" -- "$1" ;;
+  working) git diff "$mb" -- "$1" ;;
+  committed|head) git diff "$mb" HEAD -- "$1" ;;
+  drift) git diff "$mb" "$base" -- "$1" ;;
+esac | delta --paging=always  --line-numbers --syntax-theme=OneHalfDark
+'
+
+export preview_cmd full_cmd
+
+fzf \
+  --header="$title | Enter = open full diff | Esc = back" \
+  --preview-window=right:70% \
+  --preview='bash -c "$preview_cmd" _ {}' \
+  --bind='enter:execute(bash -c "$full_cmd" _ {})' \
+  < "$tmp"

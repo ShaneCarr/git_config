@@ -1,0 +1,91 @@
+[user]
+	email = shcarr@microsoft.com
+	name = Shane Carr
+
+[core]
+	excludesfile = /Users/shane/.gitignore_global
+	pager = delta
+
+[credential]
+	azreposCredentialType = oauth
+	msauthUseBroker = true
+	msauthUseDefaultAccount = true
+	helper =
+	helper = /usr/local/bin/git-credential-manager
+
+[credential "https://dev.azure.com"]
+	useHttpPath = true
+
+[credential "azrepos:org/yammer"]
+	username = shcarr@microsoft.com
+	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
+
+[credential "azrepos:org/domoreexp"]
+	username = shcarr@microsoft.com
+	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
+
+[credential "azrepos:org/skype"]
+	username = shcarr@microsoft.com
+	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
+
+[credential "azrepos:org/msazure"]
+	username = shcarr@microsoft.com
+	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	context = 3
+
+[delta]
+	width = 120
+	syntax-theme = OneHalfDark
+	side-by-side = false
+	line-numbers = true
+	navigate = true
+	plus-style = "syntax #012800"
+	minus-style = "syntax #340001"
+	whitespace-error-style = "syntax #d7af87 reverse"
+
+[interactive]
+	diffFilter = delta --color-only
+
+[merge]
+	conflictstyle = zdiff3
+
+[push]
+	autoSetupRemote = true
+
+[http]
+	postBuffer = 524288000
+
+[alias]
+	# Your branch changes since it forked from origin/master.
+	prdiff = diff origin/master...HEAD
+	prstat = diff --stat origin/master...HEAD
+	prfiles = diff --name-status origin/master...HEAD
+	prlog = log --oneline --decorate --graph origin/master..HEAD
+
+	# What changed on origin/master since your branch forked.
+	driftdiff = diff HEAD...origin/master
+	driftstat = diff --stat HEAD...origin/master
+	driftfiles = diff --name-status HEAD...origin/master
+	driftlog = log --oneline --decorate --graph HEAD..origin/master
+
+	# Noisy direct tip-to-tip comparison.
+	tipdiff = diff origin/master..HEAD
+	tipstat = diff --stat origin/master..HEAD
+
+	# Full-context version for when you really want giant diffs.
+	prdiff-full = diff --unified=99999 origin/master...HEAD
+	driftdiff-full = diff --unified=99999 HEAD...origin/master
+
+	# History/tree helpers.
+	tree = log --oneline --decorate --graph --all
+	recent = log --oneline --decorate --graph --date=relative --pretty=format:'%C(yellow)%h%Creset %C(auto)%d%Creset %s %Cgreen(%cr)%Creset %C(bold blue)<%an>%Creset'
+
+	# Better blame defaults.
+	blamex = blame -w -M -C -C
+
+	# Safer force push.
+	pushf = push --force-with-lease
